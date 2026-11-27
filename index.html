@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="bW5BebedFJlcR96SYFBPXY">
+<head data-page-node-id="4ssqWPbQppM2QN2xdfdEbq">
+<meta charset="UTF-8" data-page-node-id="KV9S9FJZzFPLiHHiWrH3VH">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" data-page-node-id="Tbo87pATfC9rCwfAJBmfGf">
+<title>你是《后会友期》里的谁</title>
+<style>
+:root{
+  --ink:#1A1815;
+  --cream:#FFFBF3;
+  --lime:#D8F14B;
+  --orange:#FF6B35;
+  --blue:#3B82F6;
+  --muted:#6E6558;
+  --faint:#A89C8A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+/* 背景涂鸦 */
+body::before{
+  content:'';position:fixed;z-index:0;pointer-events:none;
+  top:-90px;right:-80px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(216,241,75,.55),rgba(216,241,75,0) 70%);
+}
+body::after{
+  content:'';position:fixed;z-index:0;pointer-events:none;
+  bottom:-120px;left:-100px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,53,.28),rgba(255,107,53,0) 70%);
+}
+
+.app{
+  position:relative;z-index:1;
+  min-height:100%;
+  padding:26px 18px 44px;
+}
+.screen{display:none;width:100%;max-width:560px;margin:0 auto;}
+.screen.active{display:block;animation:pop .32s cubic-bezier(.2,.9,.3,1.2);}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985);}to{opacity:1;transform:none;}}
+
+/* ---------- 通用按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.02em;
+  color:var(--ink);background:var(--lime);
+  border:2.5px solid var(--ink);border-radius:999px;
+  padding:15px 26px;cursor:pointer;
+  box-shadow:5px 5px 0 var(--ink);
+  transition:transform .1s ease,box-shadow .1s ease;
+}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink);}
+.btn.orange{background:var(--orange);color:#fff;}
+.btn.ghost{background:#fff;}
+.btn.full{width:100%;}
+.btn-row{display:flex;gap:11px;}
+.btn-row .btn{flex:1;padding:14px 10px;font-size:15px;}
+
+/* ---------- 封面 ---------- */
+.cover{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 74px);}
+.tape{
+  display:inline-block;
+  font-size:11.5px;font-weight:800;letter-spacing:.22em;
+  padding:7px 15px;margin-bottom:26px;
+  background:var(--ink);color:var(--cream);
+  transform:rotate(-2.2deg);
+}
+.cover-h1{
+  font-size:clamp(38px,11vw,58px);
+  font-weight:900;line-height:1.08;letter-spacing:-.03em;
+  margin:0;
+}
+.cover-h1 em{font-style:normal;position:relative;display:inline-block;z-index:0;}
+.cover-h1 em::before{
+  content:'';position:absolute;left:-4px;right:-4px;bottom:.04em;height:.3em;
+  background:var(--lime);z-index:-1;transform:rotate(-1deg);
+}
+.cover-h1 .tilt{display:inline-block;transform:rotate(2.5deg);color:var(--orange);}
+.cover-sub{
+  font-size:15px;color:var(--muted);margin:22px auto 0;max-width:17em;line-height:1.85;
+}
+.cover-sub b{color:var(--ink);font-weight:900;background:rgba(216,241,75,.6);padding:0 3px;}
+.cover-meta{
+  display:flex;justify-content:center;gap:10px;margin:34px 0 30px;flex-wrap:wrap;
+}
+.cover-meta div{
+  background:#fff;border:2px solid var(--ink);border-radius:14px;
+  padding:10px 14px;box-shadow:3px 3px 0 var(--ink);
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  display:flex;align-items:baseline;gap:3px;
+}
+.cover-meta b{
+  font-family:Impact,"Arial Black",sans-serif;
+  font-size:21px;color:var(--ink);font-weight:400;letter-spacing:.02em;
+}
+.cover-note{
+  font-size:12.5px;color:var(--faint);margin:22px 0 0;line-height:1.9;
+}
+.arrow{
+  display:block;margin:20px auto -6px;width:34px;height:34px;
+  transform:rotate(6deg);color:var(--orange);
+}
+
+/* ---------- 答题 ---------- */
+.quiz-top{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13px;font-weight:800;color:var(--muted);
+  margin-bottom:10px;
+}
+.q-idx{
+  background:var(--ink);color:var(--cream);
+  padding:4px 12px;border-radius:999px;font-size:12px;
+}
+.q-done{
+  font-family:Impact,"Arial Black",sans-serif;
+  font-size:17px;color:var(--ink);letter-spacing:.05em;
+}
+.bar-wrap{
+  height:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;
+  overflow:hidden;margin-bottom:30px;
+}
+.bar-fill{
+  height:100%;width:0;background:var(--lime);
+  border-right:2px solid var(--ink);
+  transition:width .32s cubic-bezier(.2,.9,.3,1);
+}
+.q-text{
+  font-size:clamp(21px,6vw,26px);font-weight:900;line-height:1.55;
+  letter-spacing:-.01em;margin:0 0 10px;
+}
+.q-hint{
+  font-size:12.5px;color:var(--faint);margin:0 0 24px;font-weight:600;
+  letter-spacing:.02em;
+}
+.opts{display:flex;flex-direction:column;gap:11px;}
+.opt{
+  position:relative;text-align:left;width:100%;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);
+  background:#fff;border:2.5px solid var(--ink);border-radius:16px;
+  padding:16px 18px 16px 48px;
+  box-shadow:3px 3px 0 rgba(26,24,21,.9);
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+}
+.opt:nth-child(even){transform:rotate(-.9deg);}
+.opt:nth-child(odd){transform:rotate(.8deg);}
+.opt:active{transform:translate(3px,3px) rotate(0);box-shadow:0 0 0 rgba(26,24,21,.9);}
+.opt .k{
+  position:absolute;left:14px;top:50%;margin-top:-13px;
+  width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--ink);background:#fff;
+  font-size:12px;line-height:22px;text-align:center;color:var(--ink);
+  font-weight:900;
+}
+.opt.selected{
+  background:var(--lime);
+  transform:translate(2px,2px) rotate(0);
+  box-shadow:1px 1px 0 rgba(26,24,21,.9);
+}
+.opt.selected .k{background:var(--ink);color:var(--lime);}
+.quiz-foot{margin-top:26px;}
+
+/* ---------- 结果卡（9:16） ---------- */
+.rcard{
+  position:relative;
+  background:#fff;
+  border:2.5px solid var(--ink);
+  border-radius:22px;
+  padding:20px 20px 16px;
+  aspect-ratio:9/16;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:6px 6px 0 var(--ink);
+  overflow:hidden;
+  transform:rotate(-.5deg);
+}
+.rc-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--faint);
+}
+.rc-head .no{
+  font-family:Impact,"Arial Black",sans-serif;
+  background:var(--orange);color:#fff;padding:2px 7px;border-radius:5px;
+  letter-spacing:.06em;
+}
+.rc-badge{display:flex;justify-content:center;margin:8px 0 0;}
+.rc-badge svg{width:150px;height:150px;display:block;}
+.rc-name{
+  font-size:clamp(32px,9.5vw,42px);font-weight:900;line-height:1.15;
+  text-align:center;letter-spacing:-.02em;margin-top:6px;
+}
+.rc-name span{font-size:.5em;font-weight:700;color:var(--faint);margin-left:3px;}
+.rc-type{
+  text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);
+  margin-top:4px;line-height:1.5;
+}
+.rc-quote{
+  text-align:center;color:var(--orange);font-weight:800;
+  font-size:clamp(14px,4vw,16px);line-height:1.65;
+  margin:12px 0 0;padding:0 2px;
+}
+.rc-scene{
+  text-align:center;font-size:9.5px;letter-spacing:.06em;
+  color:#C0B5A4;margin-top:5px;
+}
+.rc-kw{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:12px;}
+.rc-kw i{
+  font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink);
+  background:var(--lime);border-radius:999px;padding:3px 9px;
+}
+.rc-div{width:26px;height:2.5px;background:var(--ink);margin:0 auto;flex:none;border-radius:2px;}
+.rc-pairline{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  margin-top:0;
+  font-size:11px;font-weight:600;color:var(--muted);
+}
+.rc-pairline svg{width:22px;height:22px;display:block;flex:none;}
+.rc-pairline b{font-weight:900;color:var(--ink);}
+.rc-bars{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+.rc-bar{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);font-weight:600;}
+.rc-bar .nm{width:3.8em;flex:none;}
+.rc-bar .tr{flex:1;height:5px;background:#EFE9DC;border-radius:3px;overflow:hidden;}
+.rc-bar .tr i{display:block;height:100%;background:var(--ink);border-radius:3px;}
+.rc-bar .pc{width:2.7em;text-align:right;font-variant-numeric:tabular-nums;}
+.rc-bar:first-child .tr i{background:var(--orange);}
+.rc-slogan{
+  font-size:clamp(12.5px,3.6vw,14px);font-weight:800;line-height:1.6;text-align:center;
+  color:var(--ink);margin-top:10px;
+}
+.rc-foot{
+  text-align:center;font-size:9px;letter-spacing:.14em;color:#C0B5A4;
+  margin-top:7px;font-weight:700;
+}
+
+/* ---------- 结果正文 ---------- */
+.sec{margin-top:34px;}
+.sec-t{
+  display:inline-block;
+  font-size:13px;font-weight:900;letter-spacing:.06em;
+  margin:0 0 14px;padding:5px 12px;
+  background:var(--ink);color:var(--cream);
+  transform:rotate(-1.2deg);
+}
+.read p{
+  font-size:15px;line-height:1.95;color:#332F2A;margin:0 0 14px;
+}
+.read p:last-child{margin-bottom:0;}
+.read p:first-child::first-letter{font-size:1.1em;font-weight:900;}
+
+.pair{
+  background:#fff;border:2.5px solid var(--ink);border-radius:18px;
+  padding:18px;box-shadow:5px 5px 0 var(--ink);
+}
+.pair-top{display:flex;align-items:center;gap:12px;}
+.pair-badge{flex:none;}
+.pair-badge svg{width:54px;height:54px;display:block;}
+.pair-name{font-size:16px;font-weight:900;}
+.pair-name span{font-weight:600;color:var(--muted);font-size:12px;margin-left:5px;}
+.pair-line{font-size:14px;line-height:1.85;color:#4A443B;margin:13px 0 16px;}
+.pair .btn{width:100%;font-size:15px;padding:13px;border-radius:14px;}
+
+.list{margin-top:4px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:5px 5px 0 var(--ink);}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed #E4DCCC;}
+.li:last-child{border-bottom:0;}
+.li .nm{width:4.4em;flex:none;font-size:13.5px;color:#332F2A;font-weight:600;}
+.li .tr{flex:1;height:7px;background:#EFE9DC;border-radius:4px;overflow:hidden;}
+.li .tr i{display:block;height:100%;background:#C9BFAE;border-radius:4px;}
+.li .pc{width:3.2em;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;}
+.li.first .nm{font-weight:900;color:var(--ink);}
+.li.first .tr i{background:var(--orange);}
+
+.disclaimer{
+  font-size:11.5px;line-height:1.95;color:var(--faint);margin-top:30px;
+  padding-top:18px;border-top:2px dashed #E4DCCC;
+}
+
+/* ---------- 弹层 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:50;display:none;
+  background:rgba(20,18,16,.86);
+  padding:18px 14px;
+  overflow:auto;
+}
+.modal.on{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.modal-wrap{width:100%;max-width:330px;}
+.modal canvas{
+  width:100%;height:auto;
+  border-radius:14px;box-shadow:8px 8px 0 rgba(216,241,75,.9);
+  display:block;
+}
+.modal-bar{display:flex;gap:10px;margin-top:16px;width:100%;max-width:330px;}
+.modal-bar .btn{padding:13px;font-size:15px;border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.5);}
+.modal-hint{color:rgba(255,255,255,.6);font-size:11.5px;margin-top:12px;text-align:center;}
+
+@media (min-width:720px){
+  .app{padding:44px 24px 64px;}
+  .rcard{max-width:400px;margin:0 auto;}
+  .rc-badge svg{width:120px;height:120px;}
+  .rc-name{font-size:44px;}
+  .read p{font-size:15.6px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body data-page-node-id="btLU6HuYWsNge8TpWaNvDH">
+<div class="app" data-page-node-id="njiOzsct3fK8FqiBjGoDGv">
+
+  <!-- 封面 -->
+  <section class="screen active" id="s-start" data-page-node-id="hVpdBBgVSeHhBmBL4Rrxfb">
+    <div class="cover" data-page-node-id="p4SFTnqlSzC83tA3n43l4g">
+      <div class="tape" data-page-node-id="6A866JO8KzFZAJGnn5nkE7">后会友期 · 人格对照</div>
+      <h1 class="cover-h1" data-page-node-id="GwvOVn1yabqzoxwS6tWlS9">
+        你是<br data-page-node-id="f9YeE9FPnGUqDkHuoWRqDb">
+        <em data-page-node-id="293CWuJWQWQN9HKZCXwMOH">后会友期</em><br data-page-node-id="VtXKhlHzDnuaj1GAM9WqGK">
+        里的<span class="tilt" data-page-node-id="IENYpk200su3ZNleoSTZeg">谁</span>？
+      </h1>
+      <p class="cover-sub" data-page-node-id="viErrCuqhYlaAsvAbjiT0Q">
+        十道题，都是日常里会遇到的瞬间。<br data-page-node-id="WzZDoed74ivblBAFtBoQ07">
+        没有标准答案，<b data-page-node-id="P4fyGmE8wy7gHARolfvAx6">凭第一反应就好</b>
+      </p>
+      <div class="cover-meta" data-page-node-id="2rv1JAhoGEzbfPWWmB4IsO">
+        <div data-page-node-id="6DcxlO1VzlQk2B9aoCbAeo"><b data-page-node-id="TuWYEqPD46PVTeXNgzaWxC">10</b> 道题</div>
+        <div data-page-node-id="EaTzYuATxABccvOCoI0PmZ"><b data-page-node-id="ZU9XQEULH3rWB4HVjPOUJL">10</b> 位人物</div>
+        <div data-page-node-id="v3t9kPNZguAmSKuZwA61bj"><b data-page-node-id="vACf68rNvDFuM0eFlaCEQo">1</b> 张结果卡</div>
+      </div>
+      <button class="btn full" id="btn-start" data-page-node-id="7P9ffXH36USR8DWzR3CAew">开始测 →</button>
+      <p class="cover-note" data-page-node-id="zGcbzMoy9gAqh98ijQSwXc">大概两分钟。别想太久，第一反应最像你。</p>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="s-quiz" data-page-node-id="uN7zKTPVgfEqrVmTDMI20u">
+    <div class="quiz-top" data-page-node-id="W6A2hXsjZzqqPgh8NaHfPr">
+      <span class="q-idx" id="q-idx" data-page-node-id="CKF0GmqIPKnkcECtLkVjAr">第 1 题</span>
+      <span class="q-done" id="q-done" data-page-node-id="CWWzPI3vRA8YLthLjXFMsP">0/10</span>
+    </div>
+    <div class="bar-wrap" data-page-node-id="duo6sFJumPzicHBHEpUDr6"><div class="bar-fill" id="bar" data-page-node-id="ui3um5g8FCOC1V2Wo7b1xR"></div></div>
+    <h2 class="q-text" id="q-text" data-page-node-id="XEwPSeevE5fBH1Ma4v1FR1"></h2>
+    <p class="q-hint" id="q-hint" data-page-node-id="QE7Ng4esI14A2ZB9QsGZQ7">凭第一反应选，别想太久</p>
+    <div class="opts" id="opts" data-page-node-id="zHCJdDuWhHkg0nCk7UaSKH"></div>
+    <div class="quiz-foot" data-page-node-id="p9O9L5TZxU9kblzMwkrAeV">
+      <button class="btn full orange" id="btn-submit" style="display:none" data-page-node-id="4w8qCNILVzbgDnHfTk5dyj">看结果 →</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="screen" id="s-result" data-page-node-id="zO4nMMN6QL0VyOEGyRv4JM">
+    <div class="rcard" id="rcard" data-page-node-id="6rRrea3dXHqkyqWaqbSkmt">
+      <div class="rc-head" data-page-node-id="jICT0cqxCjcJizMOFYPp8c"><span data-page-node-id="w8eww5kik3Cid4LD7usS3d">后会友期 · 人格对照</span><span class="no" id="rc-no" data-page-node-id="wDB77FqT2mdDh5oMzQ3Pmw">NO.01</span></div>
+      <div class="rc-badge" id="rc-badge" data-page-node-id="kauyDnQ0oW9QYkBvvdhEQZ"></div>
+      <div class="rc-name" id="rc-name" data-page-node-id="mMfvD5MmEGXk5004h6AyIw"></div>
+      <div class="rc-type" id="rc-type" data-page-node-id="y2MapnGAZLTCY5OGSvaYfx"></div>
+      <div class="rc-quote" id="rc-quote" data-page-node-id="9wsYrV4EqmKPv5DeavRBim"></div>
+      <div class="rc-scene" id="rc-scene" data-page-node-id="Snt37z5BnxCmbNmFzkLZiG"></div>
+      <div class="rc-kw" id="rc-kw" data-page-node-id="1r6Z18GZwB8w8JfI12s0Kz"></div>
+      <div class="rc-div" data-page-node-id="ytYyEhsd9eZwQKB7EZ0MVv"></div>
+      <div class="rc-pairline" id="rc-pairline" data-page-node-id="FVG7sEMr1vuhL1GdApw1Bi"></div>
+      <div class="rc-bars" id="rc-bars" data-page-node-id="hGkglvGRhuElj9oiBAZc17"></div>
+      <div class="rc-slogan" id="rc-slogan" data-page-node-id="Q8LNWHCdkMKGX4QmDeAWZ8"></div>
+      <div class="rc-foot" data-page-node-id="2CBrQY6UTkkh34T2yF2voi">保存结果卡</div>
+    </div>
+
+    <div class="sec" data-page-node-id="aAcSSj1aEIWQC8vFFrOOLT">
+      <h3 class="sec-t" data-page-node-id="hAXFq3aeT6z0FLMt7t4S3H">为什么是你</h3>
+      <div class="read" id="r-read" data-page-node-id="9Mz0SYTdXUHdzSxyLEIgzq"></div>
+    </div>
+
+    <div class="sec" data-page-node-id="oGVHYRqstkKBANM1iS0Pr8">
+      <h3 class="sec-t" data-page-node-id="GeSYjFMDEikb5girt1HlhH">你的走散旧友</h3>
+      <div class="pair" data-page-node-id="7GkLnhrPxNndDNyh5Y6IYD">
+        <div class="pair-top" data-page-node-id="fSmRC0w2eUA8WQr42S8iEg">
+          <div class="pair-badge" id="pair-badge" data-page-node-id="nlitMOuO7PODDIaXzH8Cck"></div>
+          <div class="pair-name" id="pair-name" data-page-node-id="lv6L2PcRFfMC0i3MccGsPm"></div>
+        </div>
+        <p class="pair-line" id="pair-line" data-page-node-id="5pAjwtn5wASzXFUYU8BHtR"></p>
+        <button class="btn ghost" id="btn-accuse" data-page-node-id="XC1sn5BwRF1x9BjMrsCVCK">生成指控卡，发给他</button>
+      </div>
+    </div>
+
+    <div class="sec" data-page-node-id="EHticFRjFPeraiBNXZh6GZ">
+      <h3 class="sec-t" data-page-node-id="JX8PN3gBdnNtQHCtjhKMiS">十人匹配度</h3>
+      <div class="list" id="r-list" data-page-node-id="M85Gkv19joL5K6AAEbRhTV"></div>
+    </div>
+
+    <div class="sec" data-page-node-id="FKO9YbBtyK9LNLVeE0EApT">
+      <div class="btn-row" data-page-node-id="4Azsyv3LwTZVX800lcM7sR">
+        <button class="btn" id="btn-save" data-page-node-id="xBkkkSokcXf3NClfiYNhGH">保存结果卡</button>
+        <button class="btn ghost" id="btn-retry" data-page-node-id="JEqZ6XdtOFLVIs409VOmIB">重新测</button>
+      </div>
+    </div>
+
+    <p class="disclaimer" data-page-node-id="FlxQwAzB9ycKYQEDzsC8kg">
+      本测试为粉丝二创趣味内容，仅依据节目公开片段与网络公开讨论整理，不代表嘉宾本人真实性格，
+      与节目及制作方无任何关联。人物形象为符号化剪影，非本人肖像。
+      结果仅供娱乐，请勿用于任何评价他人的场合。
+    </p>
+  </section>
+
+</div>
+
+<!-- 分享卡弹层 -->
+<div class="modal" id="m-card" data-page-node-id="08edBmPb7uiNFH20RsaXNd">
+  <div class="modal-wrap" data-page-node-id="XZFXv9vu4i667VIdFvO6Zt"><canvas id="cv" width="1080" height="1920" data-page-node-id="DMVk1pPjLGJyT3nSuiW7qc"></canvas></div>
+  <div class="modal-bar" data-page-node-id="lowQkuY1QJHyFaGah8NFqc">
+    <button class="btn" id="btn-dl" data-page-node-id="gpsrDJ2DbuYG4DsAEQ2AAf">保存图片</button>
+    <button class="btn ghost" id="btn-close" data-page-node-id="rq4xSL4EOQHGO3jkx9SIZM">关闭</button>
+  </div>
+  <p class="modal-hint" data-page-node-id="bcFhPyYhMfbSSbI3FDoOrV">若无法直接下载，长按图片保存</p>
+</div>
+
+<script>
+/* ========== 人物 ========== */
+const PEOPLE = {
+  XF:{
+    name:'许飞', type:'把一句话记了十五年的人',
+    quote:'我画地为牢，厉娜', scene:'第七期 · 雪山对谈',
+    ps:[
+      '你是那种把细节存成高清的人。别人早忘了的宿舍阳台、谁教你怎么嗑鸭舌、当时的语气和灯光，你连顺序都还在。',
+      '这不是记性好，是那段关系在你心里一直没结案。没有解释，没有对峙，没有一个正式的句号，它就一直开着，反复回放。',
+      '你反复想，不是为了赢，是想被相信一次。你要的从来不是一句道歉，是「你没有看错我」这件事被承认。',
+      '代价是：你很容易把一个已经走远的人，留在原地替你守着旧账。守到最后，累的是你，缺席的是他。'
+    ],
+    kw:['高清记忆','未结案','想被相信'],
+    slogan:'我不是放不下你，我是放不下没被相信的自己。',
+    partner:'LN'
+  },
+  LN:{
+    name:'厉娜', type:'雪压住的草，自己会长回来',
+    quote:'恨过吗？当然，非常久', scene:'第七期 · 雪山对谈',
+    ps:[
+      '你恨得很具体，也很久，但你不会让自己泡在里面。大脑自带清理功能，最难过的那个晚上，你还能记得点一份麦当劳。',
+      '别人以为你钝，其实你只是把力气省下来过日子。恨是真的，吃饭也是真的，这两件事在你这里不冲突。',
+      '你的边界很清楚：不原谅，也不理解。因为「没那么高尚」这句话，你说得出口，也不觉得需要修饰。',
+      '代价是：你清理得太快，有些话就永远没机会说给对方听。你以为是放下了，对方收到的是「你根本不在乎」。'
+    ],
+    kw:['情绪减负','边界清楚','钝感省电'],
+    slogan:'我恨过，很久。但麦当劳还是要点的。',
+    partner:'XF'
+  },
+  MTY:{
+    name:'马天宇', type:'通讯录里没有一个可以打的人',
+    quote:'他们需要我，我没有别人了', scene:'第十期 · 重聚环节',
+    ps:[
+      '你的边界不是冷漠，是自保。一句越界的话，你能当场把一个人从生活里删掉，连家人一起，不留余地。',
+      '你不解释，因为解释在你看来是另一种被拉扯。你宁愿一个人待着，也不愿欠一份说不清的人情。',
+      '但你并不是不需要人。你只是把「需要」藏得很深，深到连自己都不太敢承认，最后只能说给一个不会评价你的东西听。',
+      '你以为守住边界就安全了，其实你守住的是一间没人敲门的房间。'
+    ],
+    kw:['边界极硬','不欠人情','孤独但不求助'],
+    slogan:'我不是不需要人，我是不想再被需要绑住。',
+    partner:'ZM'
+  },
+  ZM:{
+    name:'张萌', type:'一直在张罗的那个人',
+    quote:'所有一切都是错的', scene:'第十期 · 重聚环节',
+    ps:[
+      '你是那种会替所有人把行程排好的人。谁没吃饭、谁情绪不对、谁该被照顾，你比本人还先知道。',
+      '你的付出很具体：一排马克杯，每到一个城市买一个。你不说想念，你把想念买成东西，堆在对方能看见的地方。',
+      '但付出久了会变成账。你开始觉得「我做了这么多」，而对方只觉得「你又来了」。你越用力，他越退。',
+      '那句「所有一切都是错的」，是张罗了一整场之后，突然发现没有人接住你。你不是输给了谁，你是累垮的。'
+    ],
+    kw:['主动照顾','用行动说爱','付出会记成账'],
+    slogan:'我把想念买成了一排杯子，你只看见杯子。',
+    partner:'MTY'
+  },
+  WZE:{
+    name:'王子璇', type:'退钱，然后不做了',
+    quote:'我不想做朋友了', scene:'第九期 · 悬崖小屋',
+    ps:[
+      '你处理关系的方式很干脆：把钱退回去，把话说清楚，然后结束。不吵，不拖，不解释第三遍。',
+      '在你看来，一段关系如果需要反复举证、反复对账，那它已经不是关系了，是一场没打完的官司。',
+      '别人说你冷，其实你只是不愿意在一段已经变形的东西上继续投入。你比谁都清楚，勉强续上的关系比断掉更耗人。',
+      '你的体面是：不撕破，也不回头。代价是，你连一句「其实我很难过」都没让对方听见。'
+    ],
+    kw:['干脆','划清界限','不纠缠'],
+    slogan:'钱我退你，朋友我不做了。',
+    partner:'WJE'
+  },
+  WJE:{
+    name:'文吉儿', type:'把账记了八年的人',
+    quote:'很多关系到最后，只剩下账单和记录', scene:'第九期 · 悬崖小屋',
+    ps:[
+      '你对「公平」很敏感。谁付出多、谁欠谁、当初说好的是什么，你记得清清楚楚，连转账分几笔都还在。',
+      '你不是小气，你是不能接受一笔糊涂账。不清不楚比吃亏更让你难受，所以你要把它摆到桌面上。',
+      '但关系不是账本。你把记录摊出来的那一刻，对方看到的不是证据，是这些年你一直在算。',
+      '你想要的其实是一句「是我没做好」，不是那三万块。可惜钱能退，那句话退不回来。'
+    ],
+    kw:['公平敏感','记得清楚','要一个说法'],
+    slogan:'我要的从来不是钱，是那笔账有人认。',
+    partner:'WZE'
+  },
+  QZ:{
+    name:'青稚', type:'把标准绷成一根弦的人',
+    quote:'很多话，情绪上来的时候根本说不出口', scene:'第六期 · 悬崖小屋',
+    ps:[
+      '你对自己狠，对在乎的人也狠。事情该怎么做，你心里有一套标准，并且真的按它活，一点不肯松。',
+      '你的好意常常以要求的形式出现。「我是为你好」，落在对方耳朵里是「你不行」，你解释三遍，他听见的还是那句。',
+      '你不是不会软，你是情绪上来的时候，话全堵在喉咙里，最后出来的只剩道理。所以你道歉总是迟到。',
+      '但你是真的想和好。你抱着这个念头来的，哪怕嘴上还在讲标准。'
+    ],
+    kw:['标准高','好意说成要求','表达延迟'],
+    slogan:'我不是不在乎，我是说不出口。',
+    partner:'BXC'
+  },
+  BXC:{
+    name:'白小纯', type:'记仇，但记的是那句没被尊重',
+    quote:'我记仇不行吗', scene:'第六期 · 悬崖小屋',
+    ps:[
+      '你直，情绪写在脸上，不高兴就是不高兴。别人说你幼稚，其实你只是不肯假装，也装不来。',
+      '你记仇记得很具体：不是输赢，不是转会，是哪句话让你觉得自己被当众否定了。',
+      '你要的从来不是道歉的形式，是「你把我当个人看」。这句话你说不出口，只能变成一句「我记仇不行吗」。',
+      '你可以不原谅，但你会在对方没地方睡的时候，把自己的单人间让出来。'
+    ],
+    kw:['直球','要尊重','嘴硬心软'],
+    slogan:'我记仇不行吗？我记的是你没把我当回事。',
+    partner:'QZ'
+  },
+  LWJ:{
+    name:'李维嘉', type:'负责让场子不冷的那个人',
+    quote:'能好好道别，已经很难得了', scene:'观察室',
+    ps:[
+      '你天生会接话。谁尴尬你就递台阶，谁沉默你就自嘲，场子热起来了，代价是你一直在耗电。',
+      '你习惯站在旁边，把中间的位置让给别人，还笑着说「我排老二」。你不是不在意，你是知道在意也没用。',
+      '你比谁都清楚有些关系回不去，所以你不劝和。你只说「能好好道别，已经很难得了」。',
+      '你最好的地方是体面，最累的地方也是体面。散场以后，没人问你刚才累不累。'
+    ],
+    kw:['控场','自嘲','体面到累'],
+    slogan:'我不劝你们和好，我只希望你们走得好看一点。',
+    partner:'SX'
+  },
+  SX:{
+    name:'苏醒', type:'嘴上不饶人，账单他来买',
+    quote:'我就买单，我纯靠钱', scene:'观察室',
+    ps:[
+      '你反应快，嘴比脑子还快。别人还在酝酿，你已经把话递到刀口上，还顺手递了支笔让人写名单。',
+      '你看热闹看得起劲，但你不是坏心，你是用玩笑把太沉的东西挪开一点，让一桌人喘得上气。',
+      '真到要收场的时候，你不讲情怀，你把单买了。你不擅长说「我在意你」，你擅长把这句话变成一件具体的事。',
+      '你的温柔藏在最不温柔的地方：我记得你，我愿意出这个钱。'
+    ],
+    kw:['嘴快','拆台式关心','用行动表达'],
+    slogan:'我不会说好听的，但单我来买。',
+    partner:'LWJ'
+  }
+};
+
+const PAIRS = {
+  XF:'你们不是不爱了，是那件事一直没有结案。',
+  LN:'你已经往前走了，他还在原地等一句解释。',
+  MTY:'一个怕被绑住，一个怕被忘记。',
+  ZM:'你给的是照顾，他要的是不被打扰。',
+  WJE:'你们之间横着的不是钱，是一句没问出口的话。',
+  WZE:'他要一个说法，你要一个结束。',
+  QZ:'你把好意说成了要求，他把委屈说成了狠话。',
+  BXC:'你要的是尊重，他给的是标准。',
+  LWJ:'一个负责收场，一个负责拆台，刚好凑成一场。',
+  SX:'他负责体面，你负责把那层体面戳破。'
+};
+
+const ORDER = ['XF','LN','MTY','ZM','WZE','WJE','QZ','BXC','LWJ','SX'];
+
+/* ========== 人物剪影（无脸） ========== */
+/* 主剪影继承外层 fill；头发用 rgba(0,0,0,.3) 加深；道具用白色 */
+const HAIR = 'rgba(0,0,0,.30)';
+const PROP = '#FFFFFF';
+
+const ICONS = {
+  XF:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><circle cx="68" cy="108" r="16" fill="#FFFFFF" opacity=".96"/><circle cx="54" cy="92" r="11" fill="#FFFFFF" opacity=".96"/><circle cx="68" cy="108" r="5" fill="currentColor" opacity=".45"/><path d="M54 92L34 64" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" opacity=".96"/><circle cx="32" cy="62" r="5" fill="#FFFFFF" opacity=".96"/>',
+  LN:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><rect x="41.5" y="28" width="8.5" height="50" rx="4.2" fill="rgba(0,0,0,.34)"/><rect x="70" y="28" width="8.5" height="50" rx="4.2" fill="rgba(0,0,0,.34)"/><g transform="rotate(-6 60 101)"><rect x="37" y="83" width="46" height="37" rx="3" fill="none" stroke="#FFFFFF" stroke-width="4.4" opacity=".96"/><circle cx="60" cy="96" r="5.6" fill="#FFFFFF" opacity=".96"/><path d="M47.5 112c0-7 5.6-11 12.5-11s12.5 4 12.5 11z" fill="#FFFFFF" opacity=".96"/></g>',
+  MTY:'<path d="M60 68c-22 0-38 20-38 54h76c0-34-16-54-38-54z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><path d="M38 38a22 22 0 0 1 44 0" fill="none" stroke="rgba(0,0,0,.34)" stroke-width="7" stroke-linecap="round"/><rect x="29" y="31" width="12" height="22" rx="6" fill="rgba(0,0,0,.34)"/><rect x="79" y="31" width="12" height="22" rx="6" fill="rgba(0,0,0,.34)"/>',
+  ZM:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><rect x="41" y="24" width="8.5" height="44" rx="4.2" fill="rgba(0,0,0,.34)"/><rect x="70.5" y="24" width="8.5" height="44" rx="4.2" fill="rgba(0,0,0,.34)"/><path d="M41 66l-7 12 10 3 5-11z" fill="rgba(0,0,0,.34)"/><path d="M79 66l7 12-10 3-5-11z" fill="rgba(0,0,0,.34)"/><rect x="60" y="89" width="21" height="23" rx="3" fill="#FFFFFF" opacity=".96"/><path d="M81 94h3.5a5.5 5.5 0 0 1 0 12H81" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity=".96"/>',
+  WZE:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><rect x="41" y="24" width="8.5" height="58" rx="4.2" fill="rgba(0,0,0,.34)"/><rect x="70.5" y="24" width="8.5" height="58" rx="4.2" fill="rgba(0,0,0,.34)"/><rect x="69" y="91" width="27" height="25" rx="3" fill="#FFFFFF" opacity=".96"/><path d="M74 91v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity=".96"/>',
+  WJE:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="56" width="18" height="14" rx="4"/><ellipse cx="60" cy="40" rx="17" ry="19"/><path d="M71 40c9 10 11 22 10 34l-1.5 12h-11l1.5-12c1-11-2-21-8-27z" fill="rgba(0,0,0,.34)"/><g transform="rotate(6 66 95)"><rect x="53" y="75" width="26" height="40" rx="5" fill="#FFFFFF" opacity=".97"/><rect x="56.5" y="80" width="19" height="26" rx="2" fill="currentColor" opacity=".34"/><path d="M59.5 84h13M59.5 89h13M59.5 94h8.5" stroke="#FFFFFF" stroke-width="2.1" opacity=".92"/></g>',
+  QZ:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="56" width="18" height="14" rx="4"/><ellipse cx="60" cy="42" rx="17" ry="18"/><rect x="71" y="28" width="9" height="30" rx="4.5" fill="rgba(0,0,0,.34)"/><rect x="30" y="97" width="60" height="19" rx="3.5" fill="#FFFFFF" opacity=".96"/><path d="M36 102h7v3.5h-7zM47 102h7v3.5h-7zM58 102h7v3.5h-7zM69 102h7v3.5h-7zM80 102h5v3.5h-5zM36 109h49v3.5H36z" fill="rgba(0,0,0,.34)"/>',
+  BXC:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><rect x="41" y="80" width="38" height="6" rx="3" fill="#FFFFFF" opacity=".96"/><path d="M45 86h30v5a15 15 0 0 1-30 0z" fill="#FFFFFF" opacity=".96"/><rect x="56" y="105" width="8" height="9" fill="#FFFFFF" opacity=".96"/><rect x="46" y="114" width="28" height="7" rx="3.5" fill="#FFFFFF" opacity=".96"/>',
+  LWJ:'<path d="M60 66c-23 0-40 22-40 56h80c0-34-17-56-40-56z"/><rect x="51" y="54" width="18" height="16" rx="4"/><ellipse cx="60" cy="38" rx="17" ry="19"/><path d="M72 122c5-18 11-32 12-49" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><ellipse cx="88" cy="55" rx="10" ry="11" fill="#FFFFFF" opacity=".96"/><rect x="84" y="65" width="7.5" height="28" rx="3.7" fill="#FFFFFF" opacity=".96"/>',
+  SX:'<path d="M60 68c-22 0-38 20-38 54h76c0-34-16-54-38-54z"/><rect x="51" y="54" width="18" height="16" rx="4"/><circle cx="60" cy="38" r="18"/><path d="M28 120c-1-10 5-16 14-15" fill="none" stroke="rgba(0,0,0,.34)" stroke-width="11" stroke-linecap="round"/><rect x="61" y="85" width="26" height="18" rx="3" fill="#FFFFFF" opacity=".97" transform="rotate(-14 74 94)"/><path d="M65 89h16M65 95h10" stroke="currentColor" stroke-width="1.8" opacity=".45" transform="rotate(-14 74 94)"/>',
+};
+
+const ACCENT = {XF:'#2F4F43',LN:'#C96F4A',MTY:'#5B6E7A',ZM:'#A8563C',WZE:'#6E7B52',WJE:'#8B6F4E',QZ:'#3D5A6C',BXC:'#7A5C7E',LWJ:'#4E6B5A',SX:'#B07A3C'};
+
+function badgeSVG(key){
+  const c = ACCENT[key];
+  return '<svg viewBox="0 0 120 120" fill="none">'
+    + '<circle cx="60" cy="60" r="58" fill="' + c + '1F"/>'
+    + '<g fill="' + c + '" color="' + c + '">' + ICONS[key] + '</g></svg>';
+}
+
+/* ========== 题目 ========== */
+const QUESTIONS = [
+  { q:'凌晨一点，一个十年没联系的朋友发来两个字：在吗。',
+    o:[
+      {t:'直接打电话过去', k:'ZM'},
+      {t:'先翻他朋友圈', k:'XF'},
+      {t:'回个「在」，不追问', k:'LN'},
+      {t:'回：好久不见', k:'LWJ'}
+    ]},
+  { q:'朋友在群里对你做的某件事产生质疑，还造成了不好的影响，你心里「咯噔」了一下。',
+    o:[
+      {t:'找机会当面说清', k:'WZE'},
+      {t:'翻记录，当场对时间线', k:'WJE'},
+      {t:'觉得无语，不想说话', k:'MTY'},
+      {t:'直接骂回去', k:'BXC'}
+    ]},
+  { q:'约好六点，他七点二十才推门进来，一边脱外套一边说堵死了。', w:2,
+    o:[
+      {t:'招呼上菜：快坐快坐', k:'LWJ'},
+      {t:'开玩笑点他：这顿你请啊', k:'SX'},
+      {t:'缄口不提', k:'XF'},
+      {t:'无所谓，来了就行', k:'LN'}
+    ]},
+  { q:'你张罗半个月的聚会，餐厅订了蛋糕订了，当天只来了两个人。',
+    o:[
+      {t:'菜照点，来的照样吃好', k:'ZM'},
+      {t:'以后再也不组局了', k:'MTY'},
+      {t:'谁没来我以后都不叫他', k:'WZE'},
+      {t:'挨个问为什么没来', k:'WJE'}
+    ]},
+  { q:'有人当众学你说话，学得挺像，一桌人都在笑。',
+    o:[
+      {t:'这有什么好笑的', k:'QZ'},
+      {t:'生气，怼过去', k:'BXC'},
+      {t:'跟着笑，再补一刀', k:'LWJ'},
+      {t:'那我也讲一个你的', k:'SX'}
+    ]},
+  { q:'一件事你解释了三遍，对方还是不能够理解你。', w:2,
+    o:[
+      {t:'不说了，但心有芥蒂', k:'XF'},
+      {t:'自己开解自己', k:'LN'},
+      {t:'以后别的事也不跟他讲了', k:'MTY'},
+      {t:'换个说法再讲一遍', k:'ZM'}
+    ]},
+  { q:'两个朋友闹掰了，都来找你，两个人都觉得自己没错。',
+    o:[
+      {t:'两边都听，不评价', k:'WZE'},
+      {t:'两边说法对一遍', k:'WJE'},
+      {t:'讲清楚谁对谁错', k:'QZ'},
+      {t:'谁先找我我帮谁', k:'BXC'}
+    ]},
+  { q:'五个人出去玩三天，出发前一晚，群里还在争先去哪。',
+    o:[
+      {t:'你们决策，我辅助配合', k:'LN'},
+      {t:'主导预算和路线', k:'WJE'},
+      {t:'摆烂不管，这不是我的领域', k:'QZ'},
+      {t:'提出想法，组织投票', k:'SX'}
+    ]},
+  { q:'老朋友两天没回你消息，你却看到他给别人点了赞。',
+    o:[
+      {t:'不回就不回，不内耗', k:'MTY'},
+      {t:'再发一条问问他', k:'ZM'},
+      {t:'直接质问他', k:'WZE'},
+      {t:'想我是不是说错话了', k:'XF'}
+    ]},
+  { q:'想跟他道歉，不知道怎么联系。', w:2,
+    o:[
+      {t:'算了，就这样吧', k:'SX'},
+      {t:'约个饭，边吃边聊', k:'LWJ'},
+      {t:'直接发消息或者打电话讲清楚', k:'QZ'},
+      {t:'买个礼物写个便签', k:'BXC'}
+    ]}
+];
+
+const HINTS = {
+  0:'凭第一反应选，别想太久',
+  3:'已经露出一点了',
+  6:'一半了，从这里开始大概是真的',
+  9:'最后一题，交给直觉'
+};
+
+/* ========== 状态 ========== */
+let answers = new Array(QUESTIONS.length).fill(null);
+let cur = 0;
+let lastKey = null;
+let lastRanked = null;
+
+const el = id => document.getElementById(id);
+const sStart = el('s-start'), sQuiz = el('s-quiz'), sResult = el('s-result');
+
+function show(target){
+  [sStart,sQuiz,sResult].forEach(s => s.classList.remove('active'));
+  target.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ========== 答题 ========== */
+function startTest(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  cur = 0;
+  render();
+  show(sQuiz);
+}
+
+function render(){
+  const q = QUESTIONS[cur];
+  el('q-idx').textContent = '第 ' + (cur + 1) + ' 题';
+  el('q-hint').textContent = HINTS[cur] || '凭第一反应选，别想太久';
+  el('q-text').textContent = q.q;
+  const box = el('opts');
+  box.innerHTML = '';
+  q.o.forEach((o,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (answers[cur] === i ? ' selected' : '');
+    b.innerHTML = '<span class="k">' + 'ABCD'[i] + '</span>' + o.t;
+    b.addEventListener('click', () => pick(i));
+    box.appendChild(b);
+  });
+  updateProgress();
+}
+
+function pick(i){
+  answers[cur] = i;
+  document.querySelectorAll('.opt').forEach((n,idx) => n.classList.toggle('selected', idx === i));
+  updateProgress();
+  if (cur === QUESTIONS.length - 1){
+    el('btn-submit').style.display = 'inline-flex';
+    return;
+  }
+  setTimeout(() => { cur++; render(); }, 300);
+}
+
+function updateProgress(){
+  const done = answers.filter(a => a !== null).length;
+  el('q-done').textContent = done + '/' + QUESTIONS.length;
+  el('bar').style.width = (done / QUESTIONS.length * 100) + '%';
+  el('btn-submit').style.display = (answers.every(a => a !== null)) ? 'inline-flex' : 'none';
+}
+
+/* ========== 计分 ========== */
+function compute(){
+  const sc = {}, mx = {};
+  ORDER.forEach(k => { sc[k] = 0; mx[k] = 0; });
+  QUESTIONS.forEach((q,qi) => {
+    const w = q.w || 1;
+    q.o.forEach(o => { mx[o.k] += w; });
+    const pickIdx = answers[qi];
+    if (pickIdx !== null) sc[q.o[pickIdx].k] += w;
+  });
+  const list = ORDER.map(k => ({
+    k, sc:sc[k], mx:mx[k], pct: mx[k] ? sc[k] / mx[k] : 0
+  }));
+  list.sort((a,b) => b.pct - a.pct || b.sc - a.sc || ORDER.indexOf(a.k) - ORDER.indexOf(b.k));
+  return list;
+}
+
+/* ========== 结果 ========== */
+function showResult(){
+  const ranked = compute();
+  lastRanked = ranked;
+  const key = ranked[0].k;
+  lastKey = key;
+  const p = PEOPLE[key];
+  const other = PEOPLE[p.partner];
+  const no = String(ORDER.indexOf(key) + 1).padStart(2,'0');
+
+  el('rc-no').textContent = 'NO.' + no;
+  el('rc-badge').innerHTML = badgeSVG(key);
+  el('rc-name').innerHTML = p.name + '<span>型</span>';
+  el('rc-type').textContent = p.type;
+  el('rc-quote').textContent = '「' + p.quote + '」';
+  el('rc-scene').textContent = p.scene + ' · 原话';
+  el('rc-kw').innerHTML = p.kw.map(k => '<i>' + k + '</i>').join('');
+  el('rc-pairline').innerHTML = badgeSVG(p.partner) + '<span>你的走散旧友 · <b>' + other.name + '型</b></span>';
+
+  el('rc-bars').innerHTML = ranked.slice(0,3).map(r => {
+    const nm = PEOPLE[r.k].name;
+    return '<div class="rc-bar"><span class="nm">' + nm + '</span>'
+      + '<span class="tr"><i style="width:' + Math.round(r.pct*100) + '%"></i></span>'
+      + '<span class="pc">' + Math.round(r.pct*100) + '%</span></div>';
+  }).join('');
+
+  el('rc-slogan').textContent = p.slogan;
+  el('r-read').innerHTML = p.ps.map(t => '<p>' + t + '</p>').join('');
+
+  el('pair-badge').innerHTML = badgeSVG(p.partner);
+  el('pair-name').innerHTML = other.name + '型 <span>· ' + other.type + '</span>';
+  el('pair-line').textContent = PAIRS[key];
+
+  el('r-list').innerHTML = ranked.map((r,i) => {
+    const nm = PEOPLE[r.k].name;
+    return '<div class="li' + (i === 0 ? ' first' : '') + '">'
+      + '<span class="nm">' + nm + '</span>'
+      + '<span class="tr"><i style="width:' + Math.round(r.pct*100) + '%"></i></span>'
+      + '<span class="pc">' + Math.round(r.pct*100) + '%</span></div>';
+  }).join('');
+
+  show(sResult);
+}
+
+/* ========== 分享卡（1080×1920） ========== */
+const cv = el('cv');
+const ctx = cv.getContext('2d');
+const W = 1080, H = 1920;
+const FONT = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+
+function loadBadge(key,size){
+  return new Promise(resolve => {
+    const c = ACCENT[key];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 120 120">'
+      + '<circle cx="60" cy="60" r="58" fill="' + c + '1F"/>'
+      + '<g fill="' + c + '" color="' + c + '">' + ICONS[key] + '</g></svg>';
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+
+function wrap(text, maxW){
+  const NO_START = '，。、；：？！）」』】》';
+  const lines = [];
+  let line = '';
+  for (const ch of text){
+    if (ctx.measureText(line + ch).width > maxW && line){
+      // 标点不落行首：允许该标点溢出一点，留在上一行
+      if (NO_START.indexOf(ch) >= 0){ line += ch; continue; }
+      lines.push(line);
+      line = ch;
+    } else {
+      line += ch;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawLines(lines, x, y, lh){
+  lines.forEach((l,i) => ctx.fillText(l, x, y + i*lh));
+  return y + (lines.length - 1) * lh;
+}
+
+function baseCard(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#FFFBF3';
+  ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = '#1A1815';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(38,38,W-76,H-76);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#A89C8A';
+  ctx.font = '700 24px ' + FONT;
+  ctx.fillText('后 会 友 期 · 人 格 对 照', 540, 116);
+}
+
+/* 许飞卡 = 结果卡；统一 9:16 版式 */
+async function drawSelfCard(){
+  const p = PEOPLE[lastKey];
+  baseCard();
+
+  const img = await loadBadge(lastKey, 500);
+  if (img) ctx.drawImage(img, 290, 168, 500, 500);
+
+  ctx.textAlign = 'center';
+
+  ctx.fillStyle = '#1A1815';
+  ctx.font = '900 126px ' + FONT;
+  ctx.fillText(p.name + '型', 540, 792);
+
+  ctx.fillStyle = '#6E6558';
+  ctx.font = '600 46px ' + FONT;
+  ctx.fillText(p.type, 540, 872);
+
+  ctx.fillStyle = '#FF6B35';
+  ctx.font = '800 52px ' + FONT;
+  const qLines = wrap('「' + p.quote + '」', 860);
+  let y = drawLines(qLines, 540, 982, 72);
+
+  ctx.fillStyle = '#C0B5A4';
+  ctx.font = '600 27px ' + FONT;
+  ctx.fillText(p.scene + ' · 原话', 540, y + 62);
+
+  y += 148;
+  ctx.strokeStyle = 'rgba(26,24,21,.12)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(350, y); ctx.lineTo(730, y); ctx.stroke();
+
+  // 关键词
+  ctx.font = '800 36px ' + FONT;
+  const kwW = p.kw.map(k => ctx.measureText(k).width + 54);
+  const totalW = kwW.reduce((a,b)=>a+b,0) + 18 * (p.kw.length - 1);
+  let kx = 540 - totalW / 2;
+  p.kw.forEach((k,i) => {
+    roundRect(kx, y + 52, kwW[i], 66, 33, '#D8F14B');
+    ctx.fillStyle = '#1A1815';
+    ctx.fillText(k, kx + kwW[i]/2, y + 95);
+    kx += kwW[i] + 18;
+  });
+
+  y += 172;
+  ctx.fillStyle = '#6E6558';
+  ctx.font = '700 34px ' + FONT;
+  ctx.fillText('你的走散旧友 · ' + PEOPLE[p.partner].name + '型', 540, y);
+
+  y += 108;
+  ctx.fillStyle = '#1A1815';
+  ctx.font = '800 37px ' + FONT;
+  const sLines = wrap('「' + p.slogan + '」', 900);
+  y = drawLines(sLines, 540, y, 64);
+
+  ctx.fillStyle = '#A89C8A';
+  ctx.font = '700 30px ' + FONT;
+  ctx.fillText('你是《后会友期》里的谁', 540, 1742);
+
+  ctx.fillStyle = '#C0B5A4';
+  ctx.font = '600 24px ' + FONT;
+  ctx.fillText('10 道题 · 凭第一反应', 540, 1796);
+
+  ctx.fillStyle = '#D2C8B8';
+  ctx.font = '500 20px ' + FONT;
+  ctx.fillText('粉丝二创 · 符号化剪影 · 非本人肖像', 540, 1846);
+}
+
+async function drawAccuseCard(){
+  const p = PEOPLE[lastKey];
+  const other = PEOPLE[p.partner];
+  baseCard();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6E6558';
+  ctx.font = '800 40px ' + FONT;
+  ctx.fillText('我把你认成了', 540, 250);
+
+  const img = await loadBadge(p.partner, 460);
+  if (img) ctx.drawImage(img, 310, 306, 460, 460);
+
+  ctx.fillStyle = '#1A1815';
+  ctx.font = '900 116px ' + FONT;
+  ctx.fillText(other.name + '型', 540, 900);
+
+  ctx.fillStyle = '#6E6558';
+  ctx.font = '600 38px ' + FONT;
+  ctx.fillText(other.type, 540, 968);
+
+  ctx.fillStyle = '#FF6B35';
+  ctx.font = '800 46px ' + FONT;
+  const qLines = wrap('「' + other.quote + '」', 800);
+  let y = drawLines(qLines, 540, 1062, 64);
+
+  ctx.fillStyle = '#C0B5A4';
+  ctx.font = '600 24px ' + FONT;
+  ctx.fillText(other.scene + ' · 原话', 540, y + 44);
+
+  y += 118;
+  ctx.fillStyle = '#1A1815';
+  ctx.font = '700 40px ' + FONT;
+  const lLines = wrap(PAIRS[lastKey], 820);
+  y = drawLines(lLines, 540, y, 58);
+
+  ctx.strokeStyle = 'rgba(26,24,21,.14)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(340, y + 76); ctx.lineTo(740, y + 76); ctx.stroke();
+
+  ctx.fillStyle = '#1A1815';
+  ctx.font = '900 44px ' + FONT;
+  ctx.fillText('你自己看看，像不像。', 540, y + 156);
+
+  ctx.fillStyle = '#2F4F43';
+  ctx.font = '700 30px ' + FONT;
+  ctx.fillText('我测出来是' + p.name + '型，测完回来告诉我', 540, 1706);
+
+  ctx.fillStyle = '#C0B5A4';
+  ctx.font = '600 22px ' + FONT;
+  ctx.fillText('《后会友期》人格对照', 540, 1756);
+
+  ctx.fillStyle = '#D2C8B8';
+  ctx.font = '500 19px ' + FONT;
+  ctx.fillText('粉丝二创 · 符号化剪影 · 非本人肖像', 540, 1822);
+}
+
+function roundRect(x,y,w,h,r,fill){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function openModal(){ el('m-card').classList.add('on'); }
+function closeModal(){ el('m-card').classList.remove('on'); }
+
+/* ========== 事件 ========== */
+el('btn-start').addEventListener('click', startTest);
+
+el('btn-submit').addEventListener('click', () => {
+  if (!answers.every(a => a !== null)) return;
+  showResult();
+});
+
+el('btn-retry').addEventListener('click', startTest);
+
+el('btn-save').addEventListener('click', async () => {
+  await drawSelfCard();
+  openModal();
+});
+
+el('btn-accuse').addEventListener('click', async () => {
+  await drawAccuseCard();
+  openModal();
+});
+
+el('btn-close').addEventListener('click', closeModal);
+el('m-card').addEventListener('click', e => {
+  if (e.target === el('m-card')) closeModal();
+});
+
+el('btn-dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = '后会友期_' + (PEOPLE[lastKey] ? PEOPLE[lastKey].name : 'result') + '.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+});
+</script>
+</body>
+</html>
