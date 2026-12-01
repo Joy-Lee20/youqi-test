@@ -310,6 +310,50 @@ body::after{
   *{animation:none !important;transition:none !important;}
 }
 </style>
+
+<!-- ========== 数据统计配置（只改这一个地方） ========== -->
+<script>
+window.QUIZ_STATS = {
+  /* L1 访问统计：填一个就生效，全留空 = 完全静默，不影响页面 */
+  laId:      '3176212',   // 51LA 统计 ID
+  umamiId:   '',   // Umami website-id（可选，事件埋点最方便）
+  baiduId:   '',   // 百度统计 ID（可选）
+
+  /* L2 事件上报到自己的库（可选，留空则只存本机） */
+  endpoint:    '', // 例：https://abcd.supabase.co/rest/v1/quiz_logs
+  endpointKey: '', // 例：Supabase anon key
+
+  debug: false     // true = 浏览器控制台打印每条事件，自测用
+};
+(function(){
+  var c = window.QUIZ_STATS;
+  if (c.laId) {
+    var s = document.createElement('script');
+    s.id = 'LA_COLLECT';           /* 51LA 靠这个 id 识别采集器，必须带 */
+    s.charset = 'UTF-8';
+    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
+    s.onload = function(){
+      try{ LA.init({ id: c.laId, ck: c.laId, autoTrack: true }); }
+      catch(e){ if (c.debug) console.warn('[51LA] init 失败', e); }
+    };
+    s.onerror = function(){ if (c.debug) console.warn('[51LA] 脚本加载失败'); };
+    document.head.appendChild(s);
+  }
+  if (c.umamiId) {
+    var u = document.createElement('script');
+    u.defer = true;
+    u.src = 'https://cloud.umami.is/script.js';
+    u.setAttribute('data-website-id', c.umamiId);
+    document.head.appendChild(u);
+  }
+  if (c.baiduId) {
+    window._hmt = window._hmt || [];
+    var b = document.createElement('script');
+    b.src = 'https://hm.baidu.com/hm.js?' + c.baiduId;
+    document.head.appendChild(b);
+  }
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -672,6 +716,45 @@ let lastKey = null;
 let lastRanked = null;
 
 const el = id => document.getElementById(id);
+
+/* ========== 埋点（L2）：任何异常都不能影响测试流程 ========== */
+const STATS_KEY = 'hqyq_events_v1';
+const STATS_MAX = 300;
+
+function track(name, props){
+  try{
+    const p = props || {};
+    const rec = { t: name, p: p, ts: Date.now() };
+
+    /* 出口 1：本机缓冲（永远可用，?stats=1 可直接看） */
+    try{
+      const arr = JSON.parse(localStorage.getItem(STATS_KEY) || '[]');
+      arr.push(rec);
+      localStorage.setItem(STATS_KEY, JSON.stringify(arr.slice(-STATS_MAX)));
+    }catch(e){}
+
+    const c = window.QUIZ_STATS || {};
+    if (c.debug) console.log('[track]', name, p);
+
+    /* 出口 2：Umami */
+    try{ if (window.umami && typeof umami.track === 'function') umami.track(name, p); }catch(e){}
+
+    /* 出口 3：百度统计 */
+    try{ if (window._hmt) _hmt.push(['_trackEvent', 'quiz', name, JSON.stringify(p)]); }catch(e){}
+
+    /* 出口 4：自己的库（Supabase / 任意 Webhook） */
+    if (c.endpoint){
+      const h = { 'Content-Type': 'application/json' };
+      if (c.endpointKey){ h['apikey'] = c.endpointKey; h['Authorization'] = 'Bearer ' + c.endpointKey; }
+      fetch(c.endpoint, {
+        method: 'POST',
+        headers: h,
+        body: JSON.stringify({ event: name, props: p, ts: new Date().toISOString() }),
+        keepalive: true
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
 const sStart = el('s-start'), sQuiz = el('s-quiz'), sResult = el('s-result');
 
 function show(target){
@@ -681,11 +764,15 @@ function show(target){
 }
 
 /* ========== 答题 ========== */
+let hasStarted = false;
+
 function startTest(){
   answers = new Array(QUESTIONS.length).fill(null);
   cur = 0;
   render();
   show(sQuiz);
+  track(hasStarted ? 'quiz_retry' : 'quiz_start');
+  hasStarted = true;
 }
 
 function render(){
@@ -703,6 +790,7 @@ function render(){
     box.appendChild(b);
   });
   updateProgress();
+  track('quiz_q', { i: cur + 1, of: QUESTIONS.length });
 }
 
 function pick(i){
@@ -749,6 +837,8 @@ function showResult(){
   const p = PEOPLE[key];
   const other = PEOPLE[p.partner];
   const no = String(ORDER.indexOf(key) + 1).padStart(2,'0');
+
+  track('quiz_finish', { role: key, name: p.name, top3: ranked.slice(0,3).map(r => r.k).join(',') });
 
   el('rc-no').textContent = 'NO.' + no;
   el('rc-badge').innerHTML = badgeSVG(key);
@@ -1017,16 +1107,19 @@ el('btn-submit').addEventListener('click', () => {
 el('btn-retry').addEventListener('click', startTest);
 
 el('btn-save').addEventListener('click', async () => {
+  track('quiz_save', { role: lastKey, card: 'self', from: 'bottom' });
   await drawSelfCard();
   openModal();
 });
 
 el('rc-save').addEventListener('click', async () => {
+  track('quiz_save', { role: lastKey, card: 'self', from: 'card' });
   await drawSelfCard();
   openModal();
 });
 
 el('btn-accuse').addEventListener('click', async () => {
+  track('quiz_save', { role: lastKey, card: 'accuse' });
   await drawAccuseCard();
   openModal();
 });
@@ -1042,6 +1135,88 @@ el('btn-dl').addEventListener('click', () => {
   a.href = cv.toDataURL('image/png');
   a.click();
 });
+
+/* ========== 打开页面埋点 ========== */
+(function(){
+  if (/[?&]stats=1/.test(location.search)) return; /* 看板模式不计入 */
+  const ref = document.referrer || '';
+  let src = 'direct';
+  if (/xiaohongshu|xhslink|xhs\./i.test(ref)) src = 'xhs';
+  else if (/weixin|wechat|qq\.com/i.test(ref)) src = 'wechat';
+  else if (ref) src = 'other';
+  const q = new URLSearchParams(location.search).get('from');
+  if (q) src = q;
+  track('quiz_open', { src: src, w: window.innerWidth, dpr: window.devicePixelRatio || 1 });
+})();
+
+/* ========== 本机数据看板：网址后加 ?stats=1 ========== */
+(function(){
+  if (!/[?&]stats=1/.test(location.search)) return;
+
+  const arr = JSON.parse(localStorage.getItem(STATS_KEY) || '[]');
+  const cnt = {};
+  arr.forEach(r => { cnt[r.t] = (cnt[r.t] || 0) + 1; });
+  const roles = {};
+  arr.forEach(r => { if (r.t === 'quiz_finish'){ const k = (r.p && r.p.role) || '?'; roles[k] = (roles[k] || 0) + 1; } });
+
+  const open = cnt.quiz_open || 0;
+  const startFirst = cnt.quiz_start || 0;
+  const retry = cnt.quiz_retry || 0;
+  const start = startFirst + retry;
+  const fin = cnt.quiz_finish || 0;
+  const save = cnt.quiz_save || 0;
+  const pct = (a, b) => b ? (a / b * 100).toFixed(0) + '%' : '—';
+
+  const roleRows = Object.keys(roles).sort((a,b) => roles[b] - roles[a])
+    .map(k => '<div class="sp-row"><b>' + (PEOPLE[k] ? PEOPLE[k].name : k) + '</b><span>' + roles[k] + ' 次 · ' + pct(roles[k], fin) + '</span></div>').join('');
+
+  const evRows = arr.slice(-40).reverse().map(r => {
+    const d = new Date(r.ts);
+    const hh = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+    return '<div class="sp-ev"><i>' + hh + '</i>' + r.t + '<em>' + JSON.stringify(r.p || {}) + '</em></div>';
+  }).join('');
+
+  const box = document.createElement('div');
+  box.id = 'sp';
+  box.innerHTML =
+    '<style>' +
+    '#sp{position:fixed;inset:0;z-index:99999;background:#1A1815;color:#FFFBF3;overflow:auto;padding:22px 18px 60px;font:13px/1.7 -apple-system,"PingFang SC",sans-serif;}' +
+    '#sp h4{margin:0 0 14px;font-size:15px;letter-spacing:.05em;}' +
+    '#sp .sp-f{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px;}' +
+    '#sp .sp-f div{background:#2A2622;border-radius:10px;padding:10px 12px;}' +
+    '#sp .sp-f b{display:block;font-size:20px;color:#D8F14B;font-weight:800;}' +
+    '#sp .sp-f span{font-size:11px;color:#A89C8A;}' +
+    '#sp .sp-t{margin:20px 0 8px;font-size:12px;color:#FF6B35;letter-spacing:.08em;}' +
+    '#sp .sp-note{margin:0 0 4px;font-size:11px;line-height:1.6;color:#5C554B;}' +
+    '#sp .sp-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2A2622;}' +
+    '#sp .sp-row span{color:#A89C8A;}' +
+    '#sp .sp-ev{font-size:11px;color:#A89C8A;padding:3px 0;border-bottom:1px solid #242019;}' +
+    '#sp .sp-ev i{color:#5C554B;margin-right:8px;font-style:normal;}' +
+    '#sp .sp-ev em{color:#6E6558;font-style:normal;margin-left:6px;}' +
+    '#sp .sp-x{position:fixed;right:16px;top:14px;background:#FF6B35;color:#fff;border:0;border-radius:20px;padding:6px 16px;font-size:13px;cursor:pointer;}' +
+    '#sp .sp-clr{margin-top:18px;background:none;border:1px solid #3A342C;color:#A89C8A;border-radius:8px;padding:8px 14px;font-size:12px;cursor:pointer;}' +
+    '</style>' +
+    '<button class="sp-x" id="sp-x">关闭</button>' +
+    '<h4>本机数据 · 共 ' + arr.length + ' 条</h4>' +
+    '<div class="sp-f">' +
+      '<div><b>' + open + '</b><span>打开页面</span></div>' +
+      '<div><b>' + start + '</b><span>开始 · 打开→开始 ' + pct(startFirst, open) + '</span></div>' +
+      '<div><b>' + fin + '</b><span>做完' + (retry ? ' · 重测 ' + retry + ' 次' : '') + '</span></div>' +
+      '<div><b>' + save + '</b><span>保存 · 做完→保存 ' + pct(save, fin) + '</span></div>' +
+    '</div>' +
+    '<p class="sp-note">这是你本机的记录，用来自查埋点有没有生效。真实的漏斗和地域分布看云端后台。</p>' +
+    '<div class="sp-t">角色分布</div>' +
+    (roleRows || '<div class="sp-row"><span>还没有完成记录</span></div>') +
+    '<div class="sp-t">最近 40 条事件</div>' +
+    (evRows || '<div class="sp-row"><span>暂无</span></div>') +
+    '<button class="sp-clr" id="sp-clr">清空本机数据</button>';
+
+  document.body.appendChild(box);
+  document.getElementById('sp-x').onclick = () => box.remove();
+  document.getElementById('sp-clr').onclick = () => {
+    if (confirm('清空本机记录？不影响已上报的云端数据')) { localStorage.removeItem(STATS_KEY); box.remove(); }
+  };
+})();
 </script>
 </body>
 </html>
