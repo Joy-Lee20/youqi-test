@@ -316,6 +316,7 @@ body::after{
 window.QUIZ_STATS = {
   /* L1 访问统计：填一个就生效，全留空 = 完全静默，不影响页面 */
   laId:      '3176212',   // 51LA 统计 ID
+  laCk:      '3S03spMLAesPhWQe',  // 51LA 校验码（与统计 ID 不同，别混）
   umamiId:   '',   // Umami website-id（可选，事件埋点最方便）
   baiduId:   '',   // 百度统计 ID（可选）
 
@@ -327,18 +328,6 @@ window.QUIZ_STATS = {
 };
 (function(){
   var c = window.QUIZ_STATS;
-  if (c.laId) {
-    var s = document.createElement('script');
-    s.id = 'LA_COLLECT';           /* 51LA 靠这个 id 识别采集器，必须带 */
-    s.charset = 'UTF-8';
-    s.src = 'https://sdk.51.la/js-sdk-pro.min.js';
-    s.onload = function(){
-      try{ LA.init({ id: c.laId, ck: c.laId, autoTrack: true }); }
-      catch(e){ if (c.debug) console.warn('[51LA] init 失败', e); }
-    };
-    s.onerror = function(){ if (c.debug) console.warn('[51LA] 脚本加载失败'); };
-    document.head.appendChild(s);
-  }
   if (c.umamiId) {
     var u = document.createElement('script');
     u.defer = true;
@@ -354,6 +343,10 @@ window.QUIZ_STATS = {
   }
 })();
 </script>
+<!-- 51LA 采集器：必须是静态标签，后台才能"检测到代码"；defer 不阻塞页面 -->
+<script defer charset="UTF-8" id="LA_COLLECT" src="https://sdk.51.la/js-sdk-pro.min.js"
+  onload="try{var s=window.QUIZ_STATS;LA.init({id:s.laId,ck:s.laCk||s.laId,autoTrack:true})}catch(e){}"
+  onerror="console.warn('[51LA] SDK 加载失败')"></script>
 </head>
 <body>
 <div class="app">
@@ -1188,6 +1181,9 @@ el('btn-dl').addEventListener('click', () => {
     '#sp .sp-f span{font-size:11px;color:#A89C8A;}' +
     '#sp .sp-t{margin:20px 0 8px;font-size:12px;color:#FF6B35;letter-spacing:.08em;}' +
     '#sp .sp-note{margin:0 0 4px;font-size:11px;line-height:1.6;color:#5C554B;}' +
+    '#sp .sp-diag{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid #242019;}' +
+    '#sp .sp-diag span{color:#6E6558;}' +
+    '#sp .sp-diag b{font-weight:600;color:#FFFBF3;}' +
     '#sp .sp-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2A2622;}' +
     '#sp .sp-row span{color:#A89C8A;}' +
     '#sp .sp-ev{font-size:11px;color:#A89C8A;padding:3px 0;border-bottom:1px solid #242019;}' +
@@ -1205,6 +1201,11 @@ el('btn-dl').addEventListener('click', () => {
       '<div><b>' + save + '</b><span>保存 · 做完→保存 ' + pct(save, fin) + '</span></div>' +
     '</div>' +
     '<p class="sp-note">这是你本机的记录，用来自查埋点有没有生效。真实的漏斗和地域分布看云端后台。</p>' +
+    '<div class="sp-t">统计通道自检</div>' +
+    '<div class="sp-diag"><span>51LA SDK</span><b id="sp-la">检测中…</b></div>' +
+    '<div class="sp-diag"><span>统计 ID</span><b>' + ((window.QUIZ_STATS && window.QUIZ_STATS.laId) || '未填') + '</b></div>' +
+    '<div class="sp-diag"><span>当前域名</span><b>' + location.hostname + '</b></div>' +
+    '<div class="sp-diag"><span>页面协议</span><b>' + location.protocol.replace(':','') + '</b></div>' +
     '<div class="sp-t">角色分布</div>' +
     (roleRows || '<div class="sp-row"><span>还没有完成记录</span></div>') +
     '<div class="sp-t">最近 40 条事件</div>' +
@@ -1213,6 +1214,15 @@ el('btn-dl').addEventListener('click', () => {
 
   document.body.appendChild(box);
   document.getElementById('sp-x').onclick = () => box.remove();
+
+  /* 延时复查 51LA SDK 是否真的挂上（它需要几秒加载） */
+  setTimeout(function(){
+    const node = document.getElementById('sp-la');
+    if (!node) return;
+    const okLa = (typeof window.LA === 'object' && window.LA);
+    if (okLa) node.innerHTML = '<b style="color:#D8F14B">已加载</b>';
+    else node.innerHTML = '<b style="color:#FF6B35">未加载（脚本被拦或网络不通）</b>';
+  }, 5000);
   document.getElementById('sp-clr').onclick = () => {
     if (confirm('清空本机记录？不影响已上报的云端数据')) { localStorage.removeItem(STATS_KEY); box.remove(); }
   };
